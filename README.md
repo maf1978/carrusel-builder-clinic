@@ -42,3 +42,4 @@ Then open the local URL shown in the terminal.
 ## Notes
 
 This repo intentionally does not include Vercel configuration. It is a clean GitHub repo you can clone, edit, and run locally.
+# carrusel-builder-clinic
