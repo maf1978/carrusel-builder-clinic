@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carousel Creator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Inter+Tight:wght@300;400;500;600;700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --ink: #f8fbff;
+      --muted: #8b98a9;
+      --panel: #111820;
+      --panel-2: #0d1117;
+      --line: #223042;
+      --blue: #19a7ff;
+      --green: #4adf9b;
+      --warn: #ff4d57;
+      --paper: #f5f1e8;
+      --navy: #0a1f3d;
+      --red: #c4362a;
+      --cobalt: #1d4dff;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .42);
+      font-family: "Aptos", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(25,167,255,.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(25,167,255,.05) 1px, transparent 1px),
+        radial-gradient(circle at 76% 12%, rgba(29,77,255,.22), transparent 34%),
+        #070a0f;
+      background-size: 44px 44px, 44px 44px, auto, auto;
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr) 360px;
+    }
+
+    .sidebar, .inspector {
+      background: rgba(10, 15, 22, .86);
+      border-color: var(--line);
+      backdrop-filter: blur(18px);
+      overflow: auto;
+      max-height: 100vh;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 22px;
+    }
+
+    .inspector {
+      border-left: 1px solid var(--line);
+      padding: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .mark {
+      display: grid;
+      gap: 3px;
+    }
+
+    .mark strong {
+      font-size: 18px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .mark span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .status {
+      border: 1px solid rgba(74,223,155,.35);
+      color: var(--green);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .section {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+
+    .section h2 {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin: 0 0 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 12px;
+      color: #c9d4e1;
+      font-size: 13px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #0b1118;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(25,167,255,.13);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #070b10;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 5px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 8px;
+      font-size: 12px;
+    }
+
+    .segmented button.active {
+      background: var(--blue);
+      color: #00101b;
+      font-weight: 800;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .primary, .secondary, .danger {
+      min-height: 42px;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+
+    .primary {
+      background: var(--blue);
+      color: #00101b;
+    }
+
+    .secondary {
+      background: #182231;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .danger {
+      background: rgba(255,77,87,.1);
+      color: #ff9aa0;
+      border: 1px solid rgba(255,77,87,.35);
+    }
+
+    .workspace {
+      min-width: 0;
+      padding: 26px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 18px;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: .01em;
+    }
+
+    .topbar p {
+      color: var(--muted);
+      margin: 5px 0 0;
+      font-size: 13px;
+    }
+
+    .slide-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .slide-nav button {
+      width: 42px;
+      height: 38px;
+      border-radius: 8px;
+      background: #0f1722;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-weight: 800;
+    }
+
+    .slide-nav button.active {
+      color: #00101b;
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .preview-wrap {
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(5, 8, 13, .72);
+      padding: 24px;
+    }
+
+    .slide-scale {
+      width: min(48vw, 520px);
+      aspect-ratio: 4 / 5;
+      position: relative;
+    }
+
+    .slide-scale.square {
+      aspect-ratio: 1 / 1;
+    }
+
+    .slide {
+      width: 1080px;
+      height: 1350px;
+      transform-origin: top left;
+      position: absolute;
+      inset: 0 auto auto 0;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      color: #fff;
+    }
+
+    .slide.square {
+      height: 1080px;
+    }
+
+    .slide-inner {
+      position: absolute;
+      inset: 0;
+      padding: 76px;
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+    }
+
+    .slide.hawk {
+      background:
+        radial-gradient(circle at 78% 72%, rgba(25,167,255,.24), transparent 32%),
+        linear-gradient(145deg, rgba(5,7,11,.96), rgba(3,9,18,.98));
+    }
+
+    .slide.hawk::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(25,167,255,.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(25,167,255,.06) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: radial-gradient(circle at 72% 72%, #000 0, transparent 68%);
+      opacity: .9;
+    }
+
+    .slide.manifesto {
+      background: #000;
+      font-family: "Inter Tight", "Aptos Condensed", "Arial Narrow", sans-serif;
+    }
+
+    .slide.cobalt {
+      background: #000;
+      font-family: "Inter Tight", "Aptos", "Segoe UI", sans-serif;
+    }
+
+    .slide.cover-template {
+      background: var(--cover-bg, #f8f9fa);
+      color: var(--cover-primary, #213a57);
+      font-family: var(--cover-body-font, "Poppins"), sans-serif;
+    }
+
+    .slide.cover-template::before {
+      content: "";
+      position: absolute;
+      right: 84px;
+      top: 90px;
+      width: 92px;
+      height: 92px;
+      border: 18px solid var(--cover-accent, #19f59b);
+      opacity: .96;
+    }
+
+    .slide.cover-template::after {
+      content: "";
+      position: absolute;
+      left: 76px;
+      bottom: 178px;
+      width: 180px;
+      height: 18px;
+      background: var(--cover-accent, #19f59b);
+    }
+
+    .cover-template .slide-inner {
+      padding: 86px;
+    }
+
+    .cover-template .headline {
+      margin-top: 32px;
+      color: var(--cover-primary, #213a57);
+      font-family: var(--cover-headline-font, "Anton"), sans-serif;
+      font-size: 112px;
+      line-height: .92;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      max-width: 820px;
+    }
+
+    .cover-template .support {
+      display: none;
+    }
+
+    .cover-template .tiny {
+      color: var(--cover-primary, #213a57);
+      font-family: var(--cover-body-font, "Poppins"), sans-serif;
+      font-size: 25px;
+      font-weight: 600;
+      margin-bottom: 0;
+      position: absolute;
+      left: 86px;
+      bottom: 74px;
+    }
+
+    .cover-template .visual-card {
+      display: none;
+    }
+
+    .cover-template .brand-word {
+      display: none;
+    }
+
+    .cover-arrow {
+      position: absolute;
+      right: 76px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cover-primary, #213a57);
+      font-size: 58px;
+      line-height: 1;
+      z-index: 5;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    .swatch {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      color: #071018;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .slide.cobalt.gradient-slide {
+      background-color: #000;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .slide.cobalt.gradient-slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 90% 70% at 50% 50%, rgba(0,0,0,.45) 0%, rgba(0,0,0,.15) 60%, transparent 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .slide.cobalt.gradient-01 { background-image: url("https://playground.bravebrand.com/assets/prompt-media/cobalt-blue-01.webp"); }
+    .slide.cobalt.gradient-02 { background-image: url("https://playground.bravebrand.com/assets/prompt-media/cobalt-blue-02.webp"); }
+    .slide.cobalt.gradient-03 { background-image: url("https://playground.bravebrand.com/assets/prompt-media/cobalt-blue-03.webp"); }
+    .slide.cobalt.gradient-04 { background-image: url("https://playground.bravebrand.com/assets/prompt-media/cobalt-blue-04.webp"); }
+
+    .slide.cobalt.blue-field {
+      background: #1d4dff;
+      color: #000;
+    }
+
+    .slide.cobalt.photo-pivot {
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.72)),
+        url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=1400&h=1750&fit=crop");
+      background-size: cover;
+      background-position: center;
+      filter: grayscale(100%) contrast(1.05) brightness(.86);
+    }
+
+    .slide.cobalt.photo-pivot.alt-photo {
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.74)),
+        url("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=1400&h=1750&fit=crop");
+    }
+
+    .chrome {
+      position: absolute;
+      color: rgba(255,255,255,.45);
+      font-size: 18px;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      z-index: 4;
+    }
+
+    .top-left { top: 54px; left: 72px; }
+    .top-right { top: 54px; right: 72px; text-align: right; }
+    .bottom-left { bottom: 54px; left: 72px; }
+    .bottom-right { bottom: 54px; right: 72px; text-align: right; }
+
+    .headline {
+      font-weight: 900;
+      font-size: 86px;
+      line-height: .95;
+      letter-spacing: -.025em;
+      margin: 0;
+      max-width: 920px;
+      text-wrap: balance;
+    }
+
+    .manifesto .headline {
+      font-size: 118px;
+      text-transform: uppercase;
+      line-height: .9;
+      margin-top: 240px;
+    }
+
+    .cobalt .headline {
+      font-weight: 400;
+      font-size: 86px;
+      line-height: 1.02;
+      letter-spacing: -.035em;
+      margin-top: 300px;
+    }
+
+    .support {
+      font-size: 34px;
+      line-height: 1.22;
+      color: #d8e2ef;
+      max-width: 780px;
+      margin: 28px 0 0;
+    }
+
+    .tiny {
+      margin-top: auto;
+      margin-bottom: 110px;
+      color: var(--blue);
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .visual-card {
+      position: absolute;
+      right: 76px;
+      bottom: 150px;
+      width: 390px;
+      min-height: 310px;
+      border: 1px solid rgba(25,167,255,.38);
+      background: rgba(8,16,27,.78);
+      border-radius: 16px;
+      padding: 28px;
+      z-index: 3;
+      box-shadow: 0 18px 80px rgba(25,167,255,.12);
+    }
+
+    .visual-card::before {
+      content: "";
+      display: block;
+      width: 88px;
+      height: 88px;
+      border: 2px solid var(--blue);
+      border-radius: 22px;
+      margin-bottom: 26px;
+      box-shadow: inset 0 0 30px rgba(25,167,255,.22), 0 0 44px rgba(25,167,255,.18);
+    }
+
+    .visual-title {
+      color: #fff;
+      font-size: 29px;
+      font-weight: 900;
+      line-height: 1.05;
+      margin-bottom: 14px;
+    }
+
+    .visual-meta {
+      color: #9eb4ca;
+      font-size: 19px;
+      line-height: 1.35;
+    }
+
+    .brand-word {
+      position: absolute;
+      left: 76px;
+      bottom: 76px;
+      z-index: 5;
+      font-size: 24px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 900;
+    }
+
+    .manifesto .support,
+    .manifesto .tiny,
+    .manifesto .visual-card {
+      display: none;
+    }
+
+    .manifesto .slide-inner {
+      padding: 80px;
+    }
+
+    .manifesto.body-slide .headline {
+      font-size: 54px;
+      text-transform: none;
+      font-weight: 500;
+      line-height: 1.24;
+      margin-top: 360px;
+      max-width: 870px;
+    }
+
+    .manifesto .chrome {
+      color: #777;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .manifesto .brand-word {
+      left: 50%;
+      bottom: 100px;
+      transform: translateX(-50%);
+      font-family: "Inter Tight", sans-serif;
+      font-size: 24px;
+      letter-spacing: .02em;
+      font-weight: 300;
+    }
+
+    .manifesto .brand-word strong {
+      font-weight: 700;
+    }
+
+    .swipe-arrow {
+      position: absolute;
+      right: 80px;
+      bottom: 200px;
+      width: 80px;
+      height: 24px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .cobalt .support {
+      max-width: 620px;
+      font-size: 25px;
+      color: #e8e8ec;
+      margin-top: 36px;
+    }
+
+    .cobalt .tiny {
+      color: #fff;
+      font-weight: 500;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .cobalt .visual-card {
+      border-radius: 0;
+      border-color: rgba(255,255,255,.18);
+      background: rgba(0,0,0,.34);
+    }
+
+    .cobalt .brand-word {
+      left: 80px;
+      bottom: 60px;
+      font-family: "Inter Tight", sans-serif;
+      font-size: 18px;
+      letter-spacing: .2em;
+      font-weight: 600;
+    }
+
+    .cobalt.blue-field .headline,
+    .cobalt.blue-field .support,
+    .cobalt.blue-field .tiny,
+    .cobalt.blue-field .chrome,
+    .cobalt.blue-field .brand-word {
+      color: #000d4d;
+    }
+
+    .cobalt.blue-field .headline {
+      color: #000;
+    }
+
+    .editor-card {
+      background: rgba(14, 21, 30, .72);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .editor-card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .prompt-box {
+      min-height: 260px;
+      white-space: pre-wrap;
+      color: #d8e2ef;
+      font-size: 12px;
+      line-height: 1.5;
+      background: #080c12;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #eafff5;
+      color: #082018;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 9999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-6px);
+    }
+
+    @media (max-width: 1180px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar, .inspector {
+        max-height: none;
+        border: 0;
+      }
+
+      .workspace {
+        max-height: none;
+        overflow: visible;
+      }
+
+      .slide-scale {
+        width: min(86vw, 520px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark">
+          <strong>Carousel Creator</strong>
+          <span>Reference-first slide builder</span>
+        </div>
+        <span class="status">Live</span>
+      </div>
+
+      <div class="section">
+        <h2>Style</h2>
+        <div class="segmented" id="styleTabs">
+          <button data-style="hawk" class="active">Hawk</button>
+          <button data-style="manifesto">Manifesto</button>
+          <button data-style="cobalt">Cobalt</button>
+          <button data-style="cover">Cover</button>
+        </div>
+        <label>Trade
+          <select id="trade">
+            <option value="plumbing">Plumbing</option>
+            <option value="junkremoval" selected>Junk Removal</option>
+            <option value="hvac">HVAC</option>
+            <option value="electrical">Electrical</option>
+            <option value="landscaping">Landscaping</option>
+          </select>
+        </label>
+        <label>Language
+          <select id="language">
+            <option value="english" selected>English</option>
+            <option value="spanish">Spanish</option>
+          </select>
+        </label>
+        <label>Slide Count
+          <select id="slideCount">
+            <option value="1">1 cover</option>
+            <option value="5" selected>5 slides</option>
+            <option value="7">7 slides</option>
+            <option value="10">10 slides</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Cover Template</h2>
+        <label>Palette
+          <select id="palette">
+            <option value="authority" selected>Authority & Trust</option>
+            <option value="premium">Premium & Modern</option>
+            <option value="bold">Bold & Creative</option>
+          </select>
+        </label>
+        <div class="swatches">
+          <div class="swatch" id="primarySwatch">Primary</div>
+          <div class="swatch" id="backgroundSwatch">BG</div>
+          <div class="swatch" id="accentSwatch">Accent</div>
+        </div>
+        <label>Cover headline
+          <textarea id="coverHeadline">STOP LOSING LEADS AFTER HOURS</textarea>
+        </label>
+        <label>Font pairing
+          <select id="fontPairing">
+            <option value="anton-poppins" selected>Anton + Poppins</option>
+            <option value="bebas-inter">Bebas Neue + Inter</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Content Engine</h2>
+        <label>Hook type
+          <select id="hookType">
+            <option value="auto" selected>Auto-select strongest</option>
+            <option value="question">Question</option>
+            <option value="shock">Shock / Stat</option>
+            <option value="promise">Promise</option>
+            <option value="list">List / Step</option>
+            <option value="mistake">Mistake / Myth</option>
+            <option value="curiosity">Curiosity</option>
+          </select>
+        </label>
+        <label>Engine
+          <select id="engine">
+            <option value="afterhours" selected>After-Hours</option>
+            <option value="leakaudit">Leak Audit</option>
+            <option value="math">Math</option>
+            <option value="reframe">Reframe</option>
+            <option value="invisibility">Invisibility</option>
+            <option value="sequence">Sequence</option>
+            <option value="offer">Offer Teardown</option>
+          </select>
+        </label>
+        <label>Goal
+          <select id="goal">
+            <option value="saves" selected>Saves</option>
+            <option value="conversion">Conversion</option>
+            <option value="engagement">Engagement</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Brand</h2>
+        <label>Brand name
+          <input id="brandName" value="Hawk Guru" />
+        </label>
+        <label>Handle
+          <input id="handle" value="@ai_hawk_guru" />
+        </label>
+        <label>Website
+          <input id="website" value="hawkguru.com/start-free/trial" />
+        </label>
+        <label>Phone
+          <input id="phone" value="305-206-7141" />
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Idea</h2>
+        <label>Carousel angle
+          <textarea id="angle">Junk removal companies lose pickup jobs after hours because homeowners call the next company when nobody answers.</textarea>
+        </label>
+        <label>Local context
+          <input id="region" value="South Florida" />
+        </label>
+        <div class="actions">
+          <button class="primary" id="generate">Generate</button>
+          <button class="secondary" id="duplicate">Duplicate</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="topbar">
+        <div>
+          <h1 id="deckTitle">Junk Removal After-Hours Carousel</h1>
+          <p id="deckMeta">5 slides · Hawk Guru dark tech system · 1080x1350</p>
+        </div>
+        <div class="slide-nav" id="slideNav"></div>
+      </div>
+
+      <div class="preview-wrap">
+        <div class="slide-scale" id="slideScale">
+          <article class="slide hawk" id="currentSlide">
+            <div class="slide-inner">
+              <p class="headline"></p>
+              <p class="support"></p>
+              <p class="tiny"></p>
+            </div>
+            <div class="visual-card">
+              <div class="visual-title"></div>
+              <div class="visual-meta"></div>
+            </div>
+            <div class="brand-word">Hawk Guru</div>
+          </article>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="exportOne">Export current JPEG</button>
+        <button class="secondary" id="exportAll">Export all JPEGs</button>
+      </div>
+    </main>
+
+    <aside class="inspector">
+      <div class="editor-card">
+        <h3>Edit Current Slide</h3>
+        <label>Headline
+          <textarea id="editHeadline"></textarea>
+        </label>
+        <label>Support / Body
+          <textarea id="editSupport"></textarea>
+        </label>
+        <label>Bottom note / CTA
+          <textarea id="editTiny"></textarea>
+        </label>
+        <label>Visual concept
+          <textarea id="editVisual"></textarea>
+        </label>
+        <div class="actions">
+          <button class="primary" id="applyEdit">Apply</button>
+          <button class="danger" id="deleteSlide">Delete</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Image Prompt</h2>
+        <div class="prompt-box" id="promptBox"></div>
+        <div class="actions">
+          <button class="secondary" id="copyPrompt">Copy prompt</button>
+          <button class="secondary" id="copyDeck">Copy deck</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Content Pass</h2>
+        <label>Strategy module
+          <select id="contentPass">
+            <option value="goal-lock">Goal Lock</option>
+            <option value="bridge" selected>The Bridge</option>
+            <option value="audience-gaps">Audience Gaps</option>
+            <option value="caption-cta">Caption + CTA</option>
+            <option value="freebie">Freebie Suggester</option>
+            <option value="follow-up">Follow-Up Engine</option>
+            <option value="series">Series Planner</option>
+          </select>
+        </label>
+        <div class="prompt-box" id="contentPassBox"></div>
+        <div class="actions">
+          <button class="secondary" id="runContentPass">Run pass</button>
+          <button class="secondary" id="copyContentPass">Copy pass</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    const state = {
+      style: "hawk",
+      current: 0,
+      slides: []
+    };
+
+    const tradeData = {
+      junkremoval: {
+        title: "Junk Removal After-Hours Carousel",
+        tradeLabel: "junk removal company",
+        scene: "South Florida driveway, junk removal truck, stacked furniture, debris ready for pickup",
+        tickets: "$450 full truck / $2,500 estate cleanout",
+        terms: ["full truck", "estate cleanout", "construction debris", "post-storm debris"],
+        spanishTrade: "empresa de remoción de basura"
+      },
+      plumbing: {
+        title: "Plumbing After-Hours Carousel",
+        tradeLabel: "plumbing company",
+        scene: "South Florida home, plumber under a kitchen sink, service van outside",
+        tickets: "$1,400+ water heater install",
+        terms: ["water heater", "leak detection", "sewer backup", "repipe"],
+        spanishTrade: "empresa de plomería"
+      },
+      hvac: {
+        title: "HVAC Missed-Call Carousel",
+        tradeLabel: "HVAC company",
+        scene: "August heat, AC service van, condenser unit, Miami home",
+        tickets: "$8,400 system replacement",
+        terms: ["diagnostic", "AC repair", "system replacement", "mini-split install"],
+        spanishTrade: "empresa de aire acondicionado"
+      },
+      electrical: {
+        title: "Electrical Lead Capture Carousel",
+        tradeLabel: "electrical company",
+        scene: "panel upgrade job, EV charger install, service truck at dusk",
+        tickets: "$3,800 panel upgrade",
+        terms: ["panel upgrade", "generator install", "EV charger", "troubleshooting"],
+        spanishTrade: "empresa eléctrica"
+      },
+      landscaping: {
+        title: "Landscaping Missed-Call Carousel",
+        tradeLabel: "landscaping company",
+        scene: "Saturday morning lawn crew, mower, Doral yard, quote request call",
+        tickets: "$450 cleanup / $2,800 install",
+        terms: ["cleanup", "mulch", "tree trimming", "hardscape"],
+        spanishTrade: "empresa de jardinería"
+      }
+    };
+
+    const els = {
+      styleTabs: document.getElementById("styleTabs"),
+      trade: document.getElementById("trade"),
+      language: document.getElementById("language"),
+      slideCount: document.getElementById("slideCount"),
+      palette: document.getElementById("palette"),
+      primarySwatch: document.getElementById("primarySwatch"),
+      backgroundSwatch: document.getElementById("backgroundSwatch"),
+      accentSwatch: document.getElementById("accentSwatch"),
+      coverHeadline: document.getElementById("coverHeadline"),
+      fontPairing: document.getElementById("fontPairing"),
+      hookType: document.getElementById("hookType"),
+      engine: document.getElementById("engine"),
+      goal: document.getElementById("goal"),
+      brandName: document.getElementById("brandName"),
+      handle: document.getElementById("handle"),
+      website: document.getElementById("website"),
+      phone: document.getElementById("phone"),
+      angle: document.getElementById("angle"),
+      region: document.getElementById("region"),
+      generate: document.getElementById("generate"),
+      duplicate: document.getElementById("duplicate"),
+      slideNav: document.getElementById("slideNav"),
+      deckTitle: document.getElementById("deckTitle"),
+      deckMeta: document.getElementById("deckMeta"),
+      slideScale: document.getElementById("slideScale"),
+      currentSlide: document.getElementById("currentSlide"),
+      editHeadline: document.getElementById("editHeadline"),
+      editSupport: document.getElementById("editSupport"),
+      editTiny: document.getElementById("editTiny"),
+      editVisual: document.getElementById("editVisual"),
+      applyEdit: document.getElementById("applyEdit"),
+      deleteSlide: document.getElementById("deleteSlide"),
+      promptBox: document.getElementById("promptBox"),
+      copyPrompt: document.getElementById("copyPrompt"),
+      copyDeck: document.getElementById("copyDeck"),
+      contentPass: document.getElementById("contentPass"),
+      contentPassBox: document.getElementById("contentPassBox"),
+      runContentPass: document.getElementById("runContentPass"),
+      copyContentPass: document.getElementById("copyContentPass"),
+      exportOne: document.getElementById("exportOne"),
+      exportAll: document.getElementById("exportAll"),
+      toast: document.getElementById("toast")
+    };
+
+    function getSettings() {
+      return {
+        style: state.style,
+        trade: els.trade.value,
+        language: els.language.value,
+        count: Number(els.slideCount.value),
+        palette: els.palette.value,
+        coverHeadline: els.coverHeadline.value.trim() || "STOP LOSING LEADS AFTER HOURS",
+        fontPairing: els.fontPairing.value,
+        hookType: els.hookType.value,
+        engine: els.engine.value,
+        goal: els.goal.value,
+        brand: els.brandName.value.trim() || "Hawk Guru",
+        handle: els.handle.value.trim() || "@ai_hawk_guru",
+        website: els.website.value.trim() || "hawkguru.com/start-free/trial",
+        phone: els.phone.value.trim() || "305-206-7141",
+        angle: els.angle.value.trim(),
+        region: els.region.value.trim() || "South Florida"
+      };
+    }
+
+    function generateSlides() {
+      const s = getSettings();
+      const data = tradeData[s.trade];
+      const isSpanish = s.language === "spanish";
+
+      if (s.style === "cover") {
+        state.slides = buildCoverSlides(s);
+      } else if (s.style === "manifesto") {
+        state.slides = buildManifestoSlides(s, data, isSpanish);
+      } else if (s.style === "cobalt") {
+        state.slides = buildCobaltSlides(s, data, isSpanish);
+      } else {
+        if (s.count === 5) els.slideCount.value = "7";
+        if (s.count === 5) s.count = 7;
+        state.slides = buildHawkSlides(s, data, isSpanish);
+      }
+
+      state.current = 0;
+      render();
+    }
+
+    const palettes = {
+      authority: {
+        name: "Authority & Trust",
+        primary: "#213A57",
+        background: "#F8F9FA",
+        accent: "#19F59B",
+        use: "Professional, AI, tech, consulting, healthcare"
+      },
+      premium: {
+        name: "Premium & Modern",
+        primary: "#111827",
+        background: "#FAFAF9",
+        accent: "#F59E0B",
+        use: "Personal brands, agencies, finance, high-ticket services"
+      },
+      bold: {
+        name: "Bold & Creative",
+        primary: "#0F172A",
+        background: "#FFFFFF",
+        accent: "#7C3AED",
+        use: "AI brands, startups, creators, marketing"
+      }
+    };
+
+    function getPalette() {
+      return palettes[els.palette.value] || palettes.authority;
+    }
+
+    function getFonts() {
+      if (els.fontPairing.value === "bebas-inter") {
+        return { headline: "Bebas Neue", body: "Inter Tight", label: "Bebas Neue + Inter" };
+      }
+      return { headline: "Anton", body: "Poppins", label: "Anton + Poppins" };
+    }
+
+    function buildCoverSlides(s) {
+      return [{
+        role: "CAROUSEL COVER",
+        headline: s.coverHeadline.toUpperCase(),
+        support: "",
+        tiny: s.handle,
+        microHook: "Forward arrow on right edge",
+        visual: "Minimal square carousel cover with strong whitespace, small handle bottom-left, and small forward arrow on the right edge.",
+        type: "cover"
+      }];
+    }
+
+    function buildHawkSlides(s, data, es) {
+      const engine = getEngineCopy(s, data, es);
+      const hookType = pickHookType(s, engine);
+      const hook = getHookVariant(hookType, s, data, es);
+      const cta = getCTA(s, es);
+      const tradeName = es ? data.spanishTrade : data.tradeLabel;
+
+      const slides = es ? [
+        {
+          role: "HOOK",
+          headline: hook,
+          support: "",
+          tiny: "Desliza -> te explico.",
+          microHook: "Desliza -> te explico.",
+          visual: `Momento operativo real: ${data.scene}.`,
+          type: "cover"
+        },
+        {
+          role: "PAIN - el momento",
+          headline: engine.painMomentTitle,
+          support: engine.painMoment,
+          tiny: "Y se pone peor...",
+          microHook: "Y se pone peor...",
+          visual: engine.visualMoment,
+          type: "body"
+        },
+        {
+          role: "PAIN - el costo real",
+          headline: engine.costTitle,
+          support: engine.realCost,
+          tiny: "Pero esto se arregla en segundos...",
+          microHook: "Pero esto se arregla en segundos...",
+          visual: engine.visualCost,
+          type: "body"
+        },
+        {
+          role: "INSIGHT - pasos 1-2",
+          headline: "El arreglo no es contratar a otra persona.",
+          support: "1. Cuando no contestas, un texto con IA sale en menos de 5 segundos.\n2. Voice AI responde, califica y ayuda a agendar.",
+          tiny: "Los pasos 3-4 son los que casi nadie configura.",
+          microHook: "Los pasos 3-4 son los que casi nadie configura.",
+          visual: "Flujo simple: llamada perdida, SMS automático, lead calificado.",
+          type: "body"
+        },
+        {
+          role: "INSIGHT - pasos 3-4",
+          headline: "La bandeja única cambia el juego.",
+          support: "3. Llamadas, textos, web chat y DMs caen en una sola bandeja.\n4. Workflow AI da seguimiento hasta que el lead agenda.",
+          tiny: "Mira lo que eso hace con tus números ->",
+          microHook: "Mira lo que eso hace con tus números ->",
+          visual: "Unified Inbox con seguimiento automático activo.",
+          type: "body"
+        },
+        {
+          role: "PROOF",
+          headline: "Mismo tráfico. Más citas.",
+          support: "Los dueños que usan este sistema capturan el 100% de los leads después de horario y agendan +42% más citas.",
+          tiny: "Guarda esto para la próxima llamada tarde ->",
+          microHook: "Guarda esto para la próxima llamada tarde ->",
+          visual: "Comparación antes/después: voicemail vs cita agendada.",
+          type: "body"
+        },
+        {
+          role: "CTA",
+          headline: "Deja de perder trabajos después de horario.",
+          support: cta,
+          tiny: `${s.handle}`,
+          microHook: "",
+          visual: "Calendario con trabajo confirmado después de las 6pm.",
+          type: "body"
+        }
+      ] : [
+        {
+          role: "HOOK",
+          headline: hook,
+          support: "",
+          tiny: "Swipe -> here's why.",
+          microHook: "Swipe -> here's why.",
+          visual: `Real operating moment: ${data.scene}.`,
+          type: "cover"
+        },
+        {
+          role: "PAIN - the moment",
+          headline: engine.painMomentTitle,
+          support: engine.painMoment,
+          tiny: "It gets worse...",
+          microHook: "It gets worse...",
+          visual: engine.visualMoment,
+          type: "body"
+        },
+        {
+          role: "PAIN - the real cost",
+          headline: engine.costTitle,
+          support: engine.realCost,
+          tiny: "But this is fixable in seconds...",
+          microHook: "But this is fixable in seconds...",
+          visual: engine.visualCost,
+          type: "body"
+        },
+        {
+          role: "INSIGHT - fix steps 1-2",
+          headline: "The fix is not another hire.",
+          support: "1. The instant you miss a call, an AI text fires in under 5 seconds.\n2. Voice AI answers, qualifies, and helps book the job.",
+          tiny: "Steps 3-4 are what most owners skip.",
+          microHook: "Steps 3-4 are what most owners skip.",
+          visual: "Simple flow: missed call, automatic SMS, qualified lead.",
+          type: "body"
+        },
+        {
+          role: "INSIGHT - fix steps 3-4",
+          headline: "The unified inbox is the save-worthy part.",
+          support: "3. Calls, texts, web chat, and DMs land in one inbox.\n4. Workflow AI follows up until the lead books.",
+          tiny: "Here's what that does to your numbers ->",
+          microHook: "Here's what that does to your numbers ->",
+          visual: "Unified Inbox with automatic follow-up running.",
+          type: "body"
+        },
+        {
+          role: "PROOF",
+          headline: "Same traffic. More booked jobs.",
+          support: "Owners running this capture 100% of after-hours leads and book +42% more appointments.",
+          tiny: "Save this for the next late call ->",
+          microHook: "Save this for the next late call ->",
+          visual: "Before/after comparison: voicemail vs booked appointment.",
+          type: "body"
+        },
+        {
+          role: "CTA",
+          headline: "Stop losing jobs after hours.",
+          support: cta,
+          tiny: `${s.handle}`,
+          microHook: "",
+          visual: "Calendar with an after-hours job confirmed.",
+          type: "body"
+        }
+      ];
+
+      slides.forEach(slide => {
+        slide.engine = engine.name;
+        slide.pillar = engine.pillar;
+        slide.goal = labelGoal(s.goal);
+        slide.hookType = labelHookType(hookType);
+        slide.niche = tradeName;
+      });
+
+      return slides.slice(0, Math.min(s.count, 7));
+    }
+
+    function pickHookType(s, engine) {
+      if (s.hookType && s.hookType !== "auto") return s.hookType;
+      if (engine.pillar === "Pain") return engine.name === "After-Hours" ? "shock" : "mistake";
+      if (engine.pillar === "Proof") return "shock";
+      return "promise";
+    }
+
+    function labelHookType(type) {
+      const labels = {
+        question: "Question",
+        shock: "Shock / Stat",
+        promise: "Promise",
+        list: "List / Step",
+        mistake: "Mistake / Myth",
+        curiosity: "Curiosity"
+      };
+      return labels[type] || "Shock / Stat";
+    }
+
+    function labelGoal(goal) {
+      return { saves: "Saves", conversion: "Conversion", engagement: "Engagement" }[goal] || "Saves";
+    }
+
+    function getCTA(s, es) {
+      if (es) {
+        if (s.goal === "conversion") return `Mira cómo funciona -> ${s.website}`;
+        if (s.goal === "engagement") return `¿Cuál fue la llamada más tarde que recibiste? Escríbenos DEMO. ${s.handle}`;
+        return `Guarda esto para la próxima llamada tarde. ${s.website} · ${s.handle}`;
+      }
+      if (s.goal === "conversion") return `See it work -> ${s.website}`;
+      if (s.goal === "engagement") return `What is the latest a lead ever called you? DM us DEMO. ${s.handle}`;
+      return `Save this for the next late call. ${s.website} · ${s.handle}`;
+    }
+
+    function getHookVariant(type, s, data, es) {
+      const trade = es ? data.spanishTrade : data.tradeLabel;
+      const hooks = es ? {
+        question: `¿Cuántos trabajos perdió tu ${trade} por voicemail?`,
+        shock: "80% de las llamadas perdidas terminan con tu competencia.",
+        promise: "Cómo dejar de perder llamadas tarde sin contratar más personal.",
+        list: "4 fugas que están sacando trabajos de tu negocio.",
+        mistake: "No tienes un problema de leads. Tienes un problema de respuesta.",
+        curiosity: "Lo que pasa 5 segundos después decide el trabajo."
+      } : {
+        question: `How many jobs did your ${trade} lose to voicemail?`,
+        shock: "80% of missed callers call your competitor.",
+        promise: "How to stop losing late calls without hiring.",
+        list: "4 leaks bleeding jobs out of your business.",
+        mistake: "You do not have a lead problem. You have a response problem.",
+        curiosity: "What happens 5 seconds after a missed call decides the job."
+      };
+      return hooks[type] || hooks.shock;
+    }
+
+    function getEngineCopy(s, data, es) {
+      const value = data.tickets.split(" / ")[0];
+      const term = data.terms[0];
+      const common = {
+        afterhours: {
+          name: "After-Hours",
+          pillar: "Pain",
+          painMomentTitle: es ? "La llamada llegó cuando no estabas listo." : "The call came when you were not ready.",
+          painMoment: es ? `El homeowner llama después de hora. Tu equipo está en ruta, cargando o descansando. El teléfono cae en voicemail.` : `The homeowner calls after hours. Your crew is driving, loading, or off the clock. The phone drops to voicemail.`,
+          costTitle: es ? "Para la mañana, el trabajo ya no está." : "By morning, the job is gone.",
+          realCost: es ? `No fue mala suerte. Gana quien responde primero, y una llamada perdida puede valer ${value}.` : `That is not bad luck. The first company to respond usually wins, and one missed call can be worth ${value}.`,
+          visualMoment: es ? "Teléfono sonando después de las 6pm mientras el equipo está ocupado." : "Phone ringing after 6pm while the crew is busy.",
+          visualCost: es ? `Lead perdido convertido en trabajo de ${term} para un competidor.` : `Lost lead becoming a ${term} job for a competitor.`
+        },
+        leakaudit: {
+          name: "Leak Audit",
+          pillar: "Pain",
+          painMomentTitle: es ? "Pagaste por el click. Lo perdiste en la puerta." : "You paid for the click. Lost it at the front door.",
+          painMoment: es ? "El lead llega a tu website, llama o escribe, y nadie responde rápido. La fuga no está en el anuncio. Está en la captura." : "The lead hits your site, calls, or messages, and nobody responds fast. The leak is not the ad. It is the capture.",
+          costTitle: es ? "Cada fuga hace más caro tu marketing." : "Every leak makes your marketing more expensive.",
+          realCost: es ? `Si el lead no recibe respuesta, ese ${term} nunca entra al calendario.` : `If the lead does not get a response, that ${term} never reaches the calendar.`,
+          visualMoment: es ? "Embudo simple mostrando click, llamada y fuga en voicemail." : "Simple funnel showing click, call, and voicemail leak.",
+          visualCost: es ? "Tráfico pagado saliendo hacia competidores." : "Paid traffic leaking toward competitors."
+        },
+        math: {
+          name: "Math",
+          pillar: "Proof",
+          painMomentTitle: es ? "Una llamada no es una llamada." : "One call is not one call.",
+          painMoment: es ? `Puede ser un trabajo de ${value}, una reseña futura y un cliente que vuelve.` : `It can be a ${value} job, a future review, and a customer who calls again.`,
+          costTitle: es ? "El costo real vive después del voicemail." : "The real cost lives after voicemail.",
+          realCost: es ? "Pierdes el trabajo, el seguimiento y la oportunidad de convertirlo en cliente recurrente." : "You lose the job, the follow-up, and the chance to turn it into repeat revenue.",
+          visualMoment: es ? "Cálculo simple de lead, ticket y cita perdida." : "Simple math of lead, ticket, and lost booking.",
+          visualCost: es ? "Dos caminos: voicemail vs cita agendada." : "Two paths: voicemail versus booked appointment."
+        },
+        reframe: {
+          name: "Reframe",
+          pillar: "Proof",
+          painMomentTitle: es ? "El lead caro no siempre es el problema." : "The expensive lead is not always the problem.",
+          painMoment: es ? "Muchos dueños culpan al costo por lead cuando el problema real es que nadie responde a tiempo." : "Many owners blame cost per lead when the real issue is nobody responds in time.",
+          costTitle: es ? "Un lead barato también se pierde si nadie contesta." : "A cheap lead still dies if nobody answers.",
+          realCost: es ? "Captura y seguimiento hacen que cada lead valga más." : "Capture and follow-up make every lead worth more.",
+          visualMoment: es ? "Ad spend entrando a un teléfono sin respuesta." : "Ad spend flowing into an unanswered phone.",
+          visualCost: es ? "Mismo lead, dos resultados: perdido o agendado." : "Same lead, two outcomes: lost or booked."
+        },
+        invisibility: {
+          name: "Invisibility",
+          pillar: "Pain",
+          painMomentTitle: es ? "El cliente cerca de ti nunca te vio." : "The customer near you never saw you.",
+          painMoment: es ? "Una persona a pocas cuadras busca ayuda. Tu competencia aparece primero, responde primero y se queda con el trabajo." : "Someone a few blocks away needs help. Your competitor appears first, responds first, and takes the job.",
+          costTitle: es ? "La visibilidad sin respuesta no alcanza." : "Visibility without response is not enough.",
+          realCost: es ? "Reseñas recientes, respuesta rápida y seguimiento deciden quién gana." : "Recent reviews, fast response, and follow-up decide who wins.",
+          visualMoment: es ? "Mapa local con cliente cercano y competidor respondiendo." : "Local map with nearby customer and competitor responding.",
+          visualCost: es ? "Reseñas y llamada rápida ganando el trabajo." : "Reviews and fast call response winning the job."
+        },
+        sequence: {
+          name: "Sequence",
+          pillar: "Proof",
+          painMomentTitle: es ? "Nada pegó porque el orden estaba mal." : "Nothing stuck because the order was wrong.",
+          painMoment: es ? "Más anuncios, más herramientas y más mensajes no arreglan una captura rota." : "More ads, more tools, and more messages do not fix broken capture.",
+          costTitle: es ? "Primero captura. Después optimiza." : "Capture first. Optimize second.",
+          realCost: es ? "Si no tienes respuesta rápida y seguimiento, todo lo demás trabaja contra ti." : "Without fast response and follow-up, everything else works against you.",
+          visualMoment: es ? "Secuencia mal ordenada de herramientas y leads." : "Out-of-order sequence of tools and leads.",
+          visualCost: es ? "Orden correcto: captura, califica, agenda, sigue." : "Right order: capture, qualify, book, follow up."
+        },
+        offer: {
+          name: "Offer Teardown",
+          pillar: "Platform",
+          painMomentTitle: es ? "Tu oferta suena como todas las demás." : "Your offer sounds like everybody else's.",
+          painMoment: es ? "Servicio rápido, precios justos, estimados gratis. El cliente ya leyó eso diez veces." : "Fast service, fair pricing, free estimates. The customer has already read that ten times.",
+          costTitle: es ? "La certeza gana cuando todo se ve igual." : "Certainty wins when everything looks the same.",
+          realCost: es ? "Respuesta rápida, confirmación y seguimiento hacen que tu oferta se sienta más segura." : "Fast response, confirmation, and follow-up make your offer feel safer.",
+          visualMoment: es ? "Tres ofertas iguales en pantalla de teléfono." : "Three identical offers on a phone screen.",
+          visualCost: es ? "Oferta con respuesta inmediata destacándose." : "Offer with instant response standing out."
+        }
+      };
+      return common[s.engine] || common.afterhours;
+    }
+
+    function buildManifestoSlides(s, data, es) {
+      const lines = es ? [
+        "POR QUÉ MUCHOS CONTRATISTAS PIERDEN EL TRABAJO DESPUÉS DE HORARIO",
+        "No es falta de demanda. Es falta de respuesta.",
+        "El homeowner no espera a que termines la ruta.",
+        "Llama. Cuelga. Marca al próximo.",
+        "LA VELOCIDAD ES EL SISTEMA.",
+        "El trabajo que no respondes no aparece en tu calendario.",
+        "Contestar rápido no es cortesía. Es captura de ingresos.",
+        "Tres reglas: responde en segundos, agenda en la llamada, confirma por SMS.",
+        "LO QUE NO CONTESTAS, OTRO LO COBRA.",
+        `Prueba Hawk Guru. ${s.website}`
+      ] : [
+        "WHY MOST CONTRACTORS LOSE THE JOB AFTER HOURS",
+        "It is not a demand problem. It is a response problem.",
+        "The homeowner does not wait for your crew to finish the route.",
+        "They call. They hang up. They dial the next company.",
+        "SPEED IS THE SYSTEM.",
+        "The job you do not answer never reaches your calendar.",
+        "Fast response is not courtesy. It is revenue capture.",
+        "Three rules: answer in seconds, book on the call, confirm by SMS.",
+        "WHAT YOU DO NOT ANSWER, SOMEONE ELSE INVOICES.",
+        `Try Hawk Guru. ${s.website}`
+      ];
+
+      return lines.slice(0, s.count).map((text, i) => ({
+        headline: text,
+        support: "",
+        tiny: i === lines.length - 1 ? `${s.phone} | ${s.handle}` : "",
+        visual: "Pure black and white typography-only manifesto slide.",
+        type: i === 0 ? "cover" : "body"
+      }));
+    }
+
+    function buildCobaltSlides(s, data, es) {
+      const english = [
+        [`What ${data.tradeLabel}s get wrong about after-hours calls.`, "Case [ 01 ] · Read on", "Cobalt gradient, premium B2B cover."],
+        ["The thesis", "A missed call is not a communication issue. It is a revenue architecture issue.", "Cobalt bloom with bracket notation."],
+        ["The problem", `The lead arrives when the crew is moving, loading, repairing, or driving. The homeowner has urgency. The dispatch board has silence.`, "Hard-aligned text columns."],
+        ["The principle", "Response speed compounds before reputation does.", "Large restrained statement."],
+        ["In practice", `One call can become ${data.tickets}. The difference is whether the system answers before the competitor does.`, "B&W editorial service photo."],
+        ["The operating system", "Voice AI answers 24/7. Missed Call Text-Back replies instantly. Workflow AI keeps the job moving.", "Service list dashboard."],
+        ["The offer", "A lead-capture layer for the hours your team is already busy.", "Solid cobalt field."],
+        ["The evidence", "80% of callers hang up after a missed call. Florida homeowners call 3 competitors before booking.", "B&W working scene."],
+        ["The result", "More calls answered. More jobs booked. Less revenue left in voicemail.", "Cobalt stat slide."],
+        ["Next step", `${s.website}\n${s.phone} | ${s.handle}`, "Closer with CTA."]
+      ];
+
+      const spanish = [
+        [`Lo que muchas ${data.spanishTrade}s hacen mal después de horario.`, "Case [ 01 ] · Sigue leyendo", "Portada premium con gradiente cobalt."],
+        ["La tesis", "Una llamada perdida no es un problema de comunicación. Es un problema de arquitectura de ingresos.", "Cobalt bloom con bracket notation."],
+        ["El problema", "El lead llega cuando el equipo está manejando, cargando, reparando o cerrando ruta. El homeowner tiene urgencia. El calendario queda vacío.", "Columnas alineadas."],
+        ["El principio", "La velocidad de respuesta compone antes que la reputación.", "Statement premium."],
+        ["En práctica", `Una llamada puede convertirse en ${data.tickets}. La diferencia es si el sistema responde antes que el competidor.`, "Foto editorial B&W."],
+        ["El sistema operativo", "Voice AI atiende 24/7. Missed Call Text-Back responde al instante. Workflow AI mantiene el trabajo en movimiento.", "Dashboard de servicios."],
+        ["La oferta", "Una capa de captura de leads para las horas en que tu equipo ya está ocupado.", "Campo cobalt sólido."],
+        ["La evidencia", "80% cuelga después de una llamada perdida. En Florida llaman a 3 competidores antes de agendar.", "Escena de trabajo B&W."],
+        ["El resultado", "Más llamadas atendidas. Más trabajos agendados. Menos ingresos en voicemail.", "Slide de estadística cobalt."],
+        ["Próximo paso", `${s.website}\n${s.phone} | ${s.handle}`, "CTA final."]
+      ];
+
+      return (es ? spanish : english).slice(0, s.count).map((row, i) => ({
+        headline: row[0],
+        support: row[1],
+        tiny: i < 9 ? `[ ${String(i + 1).padStart(2, "0")} ]` : "BOOK A REVIEW",
+        visual: row[2],
+        type: i === 0 ? "cover" : "body"
+      }));
+    }
+
+    function capitalizeTrade(trade) {
+      if (trade === "junkremoval") return "Junk removal";
+      if (trade === "hvac") return "HVAC";
+      return trade.charAt(0).toUpperCase() + trade.slice(1);
+    }
+
+    function render() {
+      const s = getSettings();
+      const current = state.slides[state.current];
+      const dims = state.style === "cover" ? "1080x1080" : "1080x1350";
+      els.deckTitle.textContent = state.style === "cover" ? "Carousel Cover Template" : tradeData[s.trade].title;
+      els.deckMeta.textContent = `${state.slides.length} slide${state.slides.length === 1 ? "" : "s"} · ${state.styleLabel || state.style} · ${dims}`;
+
+      els.slideNav.innerHTML = "";
+      state.slides.forEach((_, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = String(index + 1).padStart(2, "0");
+        btn.className = index === state.current ? "active" : "";
+        btn.addEventListener("click", () => {
+          state.current = index;
+          render();
+        });
+        els.slideNav.appendChild(btn);
+      });
+
+      const slide = els.currentSlide;
+      slide.className = getSlideClass(current);
+      applyCoverTheme(slide);
+      slide.querySelector(".headline").textContent = current.headline;
+      slide.querySelector(".support").textContent = current.support;
+      slide.querySelector(".tiny").textContent = current.tiny;
+      slide.querySelector(".visual-title").textContent = current.visual.split(".")[0] || current.visual;
+      slide.querySelector(".visual-meta").textContent = current.visual;
+      setBrandWord(slide, s.brand);
+
+      renderChrome(slide, s);
+      resizeSlide();
+      renderSwatches();
+
+      els.editHeadline.value = current.headline;
+      els.editSupport.value = current.support;
+      els.editTiny.value = current.tiny;
+      els.editVisual.value = current.visual;
+      els.promptBox.textContent = buildPrompt(current, state.current, s);
+      els.contentPassBox.textContent = buildContentPass();
+    }
+
+    function getSlideClass(current) {
+      const classes = ["slide", state.style];
+      if (state.style === "cover") classes.push("square", "cover-template");
+      if (current.type === "body") classes.push("body-slide");
+
+      if (state.style === "cobalt") {
+        const i = state.current;
+        const gradientMap = ["gradient-01", "gradient-02", "gradient-03", "gradient-02", "", "gradient-04", "", "", "gradient-01", "gradient-01"];
+        if (i === 4) classes.push("photo-pivot");
+        else if (i === 7) classes.push("photo-pivot", "alt-photo");
+        else if (i === 6) classes.push("blue-field");
+        else classes.push("gradient-slide", gradientMap[i] || "gradient-01");
+      }
+
+      return classes.join(" ");
+    }
+
+    function applyCoverTheme(slide) {
+      if (state.style !== "cover") {
+        els.slideScale.classList.remove("square");
+        slide.style.removeProperty("--cover-primary");
+        slide.style.removeProperty("--cover-bg");
+        slide.style.removeProperty("--cover-accent");
+        slide.style.removeProperty("--cover-headline-font");
+        slide.style.removeProperty("--cover-body-font");
+        return;
+      }
+      const palette = getPalette();
+      const fonts = getFonts();
+      els.slideScale.classList.add("square");
+      slide.style.setProperty("--cover-primary", palette.primary);
+      slide.style.setProperty("--cover-bg", palette.background);
+      slide.style.setProperty("--cover-accent", palette.accent);
+      slide.style.setProperty("--cover-headline-font", `"${fonts.headline}"`);
+      slide.style.setProperty("--cover-body-font", `"${fonts.body}"`);
+    }
+
+    function renderSwatches() {
+      const palette = getPalette();
+      els.primarySwatch.style.background = palette.primary;
+      els.primarySwatch.style.color = "#fff";
+      els.primarySwatch.textContent = palette.primary;
+      els.backgroundSwatch.style.background = palette.background;
+      els.backgroundSwatch.style.color = palette.primary;
+      els.backgroundSwatch.textContent = palette.background;
+      els.accentSwatch.style.background = palette.accent;
+      els.accentSwatch.style.color = "#071018";
+      els.accentSwatch.textContent = palette.accent;
+    }
+
+    function setBrandWord(slide, brand) {
+      const word = slide.querySelector(".brand-word");
+      if (state.style === "manifesto") {
+        const clean = escapeHtml(brand || "BRANDNAME").replace(/\s+/g, "");
+        const splitAt = Math.max(1, Math.ceil(clean.length / 2));
+        word.innerHTML = `<strong>${clean.slice(0, splitAt)}</strong>${clean.slice(splitAt)}`;
+      } else {
+        word.textContent = brand;
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderChrome(slide, s) {
+      slide.querySelectorAll(".chrome").forEach(el => el.remove());
+      slide.querySelectorAll(".swipe-arrow").forEach(el => el.remove());
+      slide.querySelectorAll(".cover-arrow").forEach(el => el.remove());
+      if (state.style === "manifesto") {
+        addChrome(slide, "top-left", s.brand);
+        addChrome(slide, "top-right", state.current === state.slides.length - 1 ? "END / " + state.slides.length : "SHARE THIS TO\\A YOUR STORY");
+        addChrome(slide, "bottom-left", state.current === state.slides.length - 1 ? s.handle : "FOLLOW FOR MORE");
+        addChrome(slide, "bottom-right", state.current === state.slides.length - 1 ? s.website : "SAVE THIS POST");
+        if (state.current < state.slides.length - 1) addSwipeArrow(slide);
+      } else if (state.style === "cobalt") {
+        addChrome(slide, "top-left", `(${String(state.current + 1).padStart(2, "0")})`);
+        addChrome(slide, "top-right", state.current === 0 ? "CASE [ 01 ]" : "HAWK GURU");
+        addChrome(slide, "bottom-left", s.brand);
+        addChrome(slide, "bottom-right", `(${String(state.current + 1).padStart(2, "0")}/${state.slides.length})`);
+      } else if (state.style === "cover") {
+        addCoverArrow(slide);
+      }
+    }
+
+    function addChrome(slide, pos, text) {
+      const span = document.createElement("span");
+      span.className = `chrome ${pos}`;
+      span.textContent = text.replace("\\A", "\n");
+      span.style.whiteSpace = "pre-line";
+      slide.appendChild(span);
+    }
+
+    function addSwipeArrow(slide) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "swipe-arrow");
+      svg.setAttribute("viewBox", "0 0 80 24");
+      svg.innerHTML = '<line x1="0" y1="12" x2="72" y2="12" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="square"/><polyline points="60,4 72,12 60,20" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="square" stroke-linejoin="miter"/>';
+      slide.appendChild(svg);
+    }
+
+    function addCoverArrow(slide) {
+      slide.querySelectorAll(".cover-arrow").forEach(el => el.remove());
+      const arrow = document.createElement("div");
+      arrow.className = "cover-arrow";
+      arrow.textContent = "→";
+      slide.appendChild(arrow);
+    }
+
+    function resizeSlide() {
+      const wrap = els.slideScale;
+      const size = wrap.getBoundingClientRect();
+      const scale = size.width / 1080;
+      els.currentSlide.style.transform = `scale(${scale})`;
+    }
+
+    function buildPrompt(slide, index, s) {
+      if (state.style === "cover") return buildCoverPrompt(slide, s);
+      return `Create slide ${index + 1} of ${state.slides.length} for an Instagram carousel, static image, 1080px x 1350px, 4:5 portrait.
+
+Brand: ${s.brand}.
+Audience: ${tradeData[s.trade].tradeLabel}s in ${s.region}.
+Style pack: ${state.style}.
+Content role: ${slide.role || "Slide"}.
+Content engine: ${slide.engine || "N/A"}.
+
+TEXT EXACTLY ON SLIDE:
+Headline: "${slide.headline}"
+Support/body: "${slide.support}"
+Micro-hook or CTA: "${slide.tiny}"
+
+Visual direction:
+${slide.visual}
+
+Rules:
+- Keep the exact text only.
+- Do not add random words.
+- Do not misspell any text.
+- Do not add extra captions beyond the exact text above.
+- No watermark.
+- No QR code.
+- No emoji.
+- Make all text readable on mobile.
+- Output exactly 1080x1350 portrait.`;
+    }
+
+    function buildCoverPrompt(slide, s) {
+      const palette = getPalette();
+      const fonts = getFonts();
+      return `Create a minimalist Instagram carousel cover (1080×1080).
+
+COLOUR SYSTEM
+Use only:
+
+Primary: ${palette.primary}
+Background: ${palette.background}
+Accent: ${palette.accent}
+
+Rules:
+- Background colour covers most of the canvas.
+- Primary colour used for typography and structural elements.
+- Accent colour used sparingly, less than 10% of the design.
+- No gradients.
+- No photos.
+- No shadows.
+- Clean, premium, modern aesthetic.
+- Strong whitespace and visual hierarchy.
+
+TYPOGRAPHY
+Headline:
+"${slide.headline}"
+
+Typography rules:
+- Heavy display font for headline: ${fonts.headline}.
+- Clean sans-serif for supporting text: ${fonts.body}.
+- Maximum two font families.
+- Large, bold headline.
+- Crisp and highly readable.
+
+LAYOUT
+- Headline placed in the upper third of the canvas.
+- Small ${s.handle} in the bottom-left corner.
+- Small forward arrow → aligned to the right edge.
+- Generous margins around all elements.
+- Minimal geometric accents using the accent colour.
+- Editorial-style composition.
+- Balanced spacing.
+- Modern business/creator brand aesthetic.
+
+OUTPUT STYLE
+Premium carousel cover, minimalist branding, clean composition, high contrast, social-media ready.`;
+    }
+
+    function deckText() {
+      const s = getSettings();
+      const first = state.slides[0] || {};
+      const caption = buildCaption(s);
+      const title = `${tradeData[s.trade].title} - ${first.engine || state.style}`;
+
+      if (state.style !== "hawk") {
+        return state.slides.map((slide, i) => `SLIDE ${i + 1}
+Headline: ${slide.headline}
+Body: ${slide.support}
+Note: ${slide.tiny}
+Visual: ${slide.visual}`).join("\n\n");
+      }
+
+      return `CAROUSEL: "${title}"
+HOOK TYPE: ${first.hookType || "Auto"}
+ENGINE: ${first.engine || "After-Hours"} · PILLAR: ${first.pillar || "Pain"} · NICHE: ${first.niche || tradeData[s.trade].tradeLabel}
+GOAL: ${first.goal || labelGoal(s.goal)}
+
+${state.slides.map((slide, i) => `SLIDE ${i + 1} | ${slide.role}
+TEXT: ${slide.headline}${slide.support ? `\n${slide.support}` : ""}
+MICRO-HOOK: ${slide.microHook || "N/A"}
+CONTENT NOTE: ${slide.visual}`).join("\n\n")}
+
+CAPTION:
+${caption}`;
+    }
+
+    function buildCaption(s) {
+      const data = tradeData[s.trade];
+      const es = s.language === "spanish";
+      if (es) {
+        return `La llamada llegó tarde. Te enteraste después.
+Ese lead no espera. Llama a otro, compara opciones y agenda con quien responde primero.
+Guarda esto para la próxima llamada después de horario.
+${s.website} · ${s.handle}
+#hawkguru #flcontractors #${s.trade === "junkremoval" ? "fljunkremoval" : s.trade} #miami #leadcapture`;
+      }
+      return `The call came in late. You found out later.
+That lead does not wait. They call the next company, compare options, and book with whoever responds first.
+Save this for the next after-hours call.
+${s.website} · ${s.handle}
+#hawkguru #flcontractors #${s.trade === "junkremoval" ? "fljunkremoval" : s.trade} #miami #leadcapture`;
+    }
+
+    function buildContentPass() {
+      const s = getSettings();
+      const pass = els.contentPass ? els.contentPass.value : "bridge";
+      const deck = deckText();
+      const first = state.slides[0] || {};
+      const last = state.slides[state.slides.length - 1] || {};
+
+      if (pass === "goal-lock") {
+        return `GOAL LOCK
+Primary goal: ${labelGoal(s.goal)}
+Verdict: ${first.goal || labelGoal(s.goal)} is the right lens for this carousel.
+
+Check:
+- Hook should earn ${s.goal === "saves" ? "a save-worthy swipe" : s.goal === "conversion" ? "a clear action" : "a reply or comment"}.
+- Pain must appear before Hawk Guru.
+- CTA must stay single-action.
+
+Current CTA:
+${last.support || last.headline}
+
+Next improvement:
+Make Slide 6 prove the exact thing Slide 7 asks the reader to do.`;
+      }
+
+      if (pass === "bridge") {
+        return `THE BRIDGE
+Climax:
+${first.headline}
+
+3 stronger opening options:
+1. ${first.headline}
+2. The job was gone before you checked voicemail.
+3. The first company to answer usually wins.
+
+Short bridge back to context:
+This is not a lead problem. It is the few seconds after the missed call.`;
+      }
+
+      if (pass === "audience-gaps") {
+        return `AUDIENCE GAPS
+1. "What exactly happens after the missed call?"
+Action: Patch slides 4-5 with the exact sequence: AI text, Voice AI, unified inbox, follow-up.
+
+2. "Will this work while my crew is busy?"
+Action: Pre-write reply: "Yes. That is the point. The system responds while the crew is on a job."
+
+3. "What does this cost or how do I start?"
+Action: Put one clean CTA on Slide 7 and in caption. Do not stack phone, DM, trial, and demo equally.`;
+      }
+
+      if (pass === "caption-cta") {
+        return `CAPTION + CTA
+Platform: Instagram carousel
+Desired action: ${labelGoal(s.goal)}
+
+Caption:
+${buildCaption(s)}
+
+CTA note:
+Use one action only. For Instagram lead capture, prefer "Comment DEMO" if a DM automation exists. Otherwise use ${s.website}.`;
+      }
+
+      if (pass === "freebie") {
+        return `FREEBIE SUGGESTER
+Topic: ${s.angle}
+
+Freebie ideas:
+1. After-Hours Lead Leak Checklist
+Lead-gen power: High
+Effort: Low
+
+2. Missed Call ROI Calculator
+Lead-gen power: High
+Effort: Medium
+
+3. 5-Second Follow-Up Script Pack
+Lead-gen power: Medium
+Effort: Low
+
+Best fit:
+Use the checklist for this carousel. CTA: "Comment CHECKLIST."`;
+      }
+
+      if (pass === "follow-up") {
+        return `FOLLOW-UP ENGINE
+If this carousel performs, make these next:
+1. The voicemail math carousel
+2. The "first responder wins" proof post
+3. The unified inbox walkthrough
+4. The owner story: job lost while on another job
+5. The checklist/freebie post
+
+Do not repeat the same hook. Rotate from Shock to Mistake to Promise.`;
+      }
+
+      return `SERIES PLANNER
+Series arc:
+From missed-call pain -> lead leak math -> response system -> proof -> offer.
+
+Part 1: After-hours missed calls
+Format: Carousel
+
+Part 2: What one missed lead really costs
+Format: Carousel or Reel
+
+Part 3: The 5-second follow-up system
+Format: Reel
+
+Part 4: The inbox that keeps leads from leaking
+Format: Carousel
+
+Part 5: Start free / demo CTA
+Format: Story + post`;
+    }
+
+    function showToast(text) {
+      els.toast.textContent = text;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 1600);
+    }
+
+    async function copyText(text, label) {
+      await navigator.clipboard.writeText(text);
+      showToast(label);
+    }
+
+    const inlineCache = new Map();
+
+    async function fetchAsDataURL(url) {
+      if (inlineCache.has(url)) return inlineCache.get(url);
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (!response.ok) throw new Error(`Fetch failed for ${url}: ${response.status}`);
+      const blob = await response.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+      inlineCache.set(url, dataUrl);
+      return dataUrl;
+    }
+
+    async function inlineCurrentSlideBackground() {
+      const computedBg = window.getComputedStyle(els.currentSlide).backgroundImage;
+      const matches = [...computedBg.matchAll(/url\(["']?(https?:[^"')]+)["']?\)/g)];
+      if (!matches.length) return "";
+
+      let inlined = computedBg;
+      for (const match of matches) {
+        const dataUrl = await fetchAsDataURL(match[1]);
+        inlined = inlined.replace(match[1], dataUrl);
+      }
+      els.currentSlide.style.backgroundImage = inlined;
+      await new Promise(r => setTimeout(r, 100));
+      return "";
+    }
+
+    async function exportSlide(index) {
+      if (!window.html2canvas) {
+        alert("Export needs html2canvas. Check your internet connection and reload the app.");
+        return;
+      }
+      const old = state.current;
+      state.current = index;
+      render();
+      await new Promise(r => setTimeout(r, 160));
+      const oldTransform = els.currentSlide.style.transform;
+      const oldBackground = els.currentSlide.style.backgroundImage;
+      els.currentSlide.style.transform = "none";
+      try {
+        if (state.style === "cobalt") await inlineCurrentSlideBackground();
+        const exportHeight = state.style === "cover" ? 1080 : 1350;
+        const canvas = await html2canvas(els.currentSlide, {
+          scale: 2,
+          width: 1080,
+          height: exportHeight,
+          backgroundColor: "#000000",
+          useCORS: true,
+          logging: false
+        });
+        const link = document.createElement("a");
+        link.download = `carousel-slide-${String(index + 1).padStart(2, "0")}.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", .96);
+        link.click();
+      } catch (err) {
+        console.error("Export failed", err);
+        alert("Export failed. If this is a Cobalt slide, the remote image host may be blocking export. The preview still works.");
+      } finally {
+        els.currentSlide.style.transform = oldTransform;
+        els.currentSlide.style.backgroundImage = oldBackground;
+      }
+      state.current = old;
+      render();
+    }
+
+    els.styleTabs.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-style]");
+      if (!btn) return;
+      state.style = btn.dataset.style;
+      els.styleTabs.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+      els.slideCount.value = state.style === "cover" ? "1" : state.style === "hawk" ? "5" : "10";
+      generateSlides();
+    });
+
+    els.generate.addEventListener("click", generateSlides);
+    els.duplicate.addEventListener("click", () => {
+      state.slides.splice(state.current + 1, 0, { ...state.slides[state.current] });
+      state.current += 1;
+      render();
+    });
+
+    els.applyEdit.addEventListener("click", () => {
+      const slide = state.slides[state.current];
+      slide.headline = els.editHeadline.value;
+      slide.support = els.editSupport.value;
+      slide.tiny = els.editTiny.value;
+      slide.visual = els.editVisual.value;
+      render();
+      showToast("Slide updated");
+    });
+
+    els.deleteSlide.addEventListener("click", () => {
+      if (state.slides.length <= 1) return;
+      state.slides.splice(state.current, 1);
+      state.current = Math.max(0, state.current - 1);
+      render();
+    });
+
+    els.copyPrompt.addEventListener("click", () => copyText(els.promptBox.textContent, "Prompt copied"));
+    els.copyDeck.addEventListener("click", () => copyText(deckText(), "Deck copied"));
+    els.runContentPass.addEventListener("click", () => {
+      els.contentPassBox.textContent = buildContentPass();
+      showToast("Content pass updated");
+    });
+    els.copyContentPass.addEventListener("click", () => copyText(els.contentPassBox.textContent, "Content pass copied"));
+    els.contentPass.addEventListener("change", () => {
+      els.contentPassBox.textContent = buildContentPass();
+    });
+    els.exportOne.addEventListener("click", () => exportSlide(state.current));
+    els.exportAll.addEventListener("click", async () => {
+      for (let i = 0; i < state.slides.length; i++) {
+        await exportSlide(i);
+        await new Promise(r => setTimeout(r, 260));
+      }
+    });
+
+    [els.trade, els.language, els.slideCount, els.hookType, els.engine, els.goal, els.palette, els.fontPairing].forEach(el => el.addEventListener("change", generateSlides));
+    [els.brandName, els.handle, els.website, els.phone, els.region, els.coverHeadline].forEach(el => el.addEventListener("input", () => {
+      if (state.style === "cover") generateSlides();
+      else render();
+    }));
+    window.addEventListener("resize", resizeSlide);
+
+    generateSlides();
+  </script>
+</body>
+</html>

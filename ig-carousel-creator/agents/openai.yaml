@@ -1,0 +1,7 @@
+interface:
+  display_name: "IG Carousel Creator"
+  short_description: "Reference-first IG carousel prompts"
+  default_prompt: "Use $ig-carousel-creator to create a 6-slide Instagram carousel with a locked visual anchor."
+
+policy:
+  allow_implicit_invocation: true
